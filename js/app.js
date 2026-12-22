@@ -150,9 +150,18 @@ function giving(v) {
   ];
   if (v.phase === 'clue2') return [
     h('h2', {}, 'Here\'s where they landed. Steer them closer.'),
-    h('div', { class: 'reveal', bg: cssAt(t.target) }), clueLines(t), clueForm(v, false),
+    h('div', { class: 'reveal', bg: cssAt(t.target) }), guesses(v), clueLines(t), clueForm(v, false),
   ];
   return [clueLines(t), h('div', { class: 'reveal', bg: cssAt(t.target) }), progress(v)];
+}
+
+// The colour each player picked, so the giver can compare them with the target above.
+function guesses(v) {
+  const { giver, pins } = v.turn;
+  return h('ul', { class: 'guesses', 'aria-label': 'Colours picked' },
+    v.players.filter((p) => p.id !== giver && (p.online || pins[p.id])).map((p) => h('li', {},
+      h('i', { class: pins[p.id] ? null : 'none', bg: pins[p.id] && cssAt(pins[p.id]) }),
+      h('span', {}, p.name), !pins[p.id] && h('small', {}, 'no pin'))));
 }
 
 function progress(v) {
