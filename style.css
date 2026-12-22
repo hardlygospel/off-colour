@@ -1,0 +1,73 @@
+@font-face { font-family: Bricolage; src: url(vendor/bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+/* The surround stays neutral grey on purpose: tinted UI would skew how the wheel reads. */
+:root { --bg: #cfcfcf; --ink: #171717; --soft: #4a4a4a; --line: #9d9d9d; --lift: #e6e6e6; --font: Bricolage, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.45 var(--font); display: flex; flex-direction: column; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .9rem clamp(1rem, 4vw, 2.5rem); }
+header .name { font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; }
+header .right { display: flex; align-items: center; gap: 1rem; color: var(--soft); }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; width: 100%; max-width: 78rem; margin: 0 auto; padding: .5rem clamp(1rem, 4vw, 2.5rem) 2rem; }
+#stage { display: grid; place-items: center; }
+#wheel { position: relative; width: min(100%, calc(100dvh - 8rem)); aspect-ratio: 1; border-radius: 50%; outline-offset: 6px; }
+#wheel.live { cursor: crosshair; touch-action: none; }
+#disc { width: 100%; height: 100%; border-radius: 50%; display: block; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#lines line { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#lines line.under { stroke: #000; stroke-width: 4; }
+.pin { position: absolute; transform: translate(-50%, -50%); pointer-events: none; display: grid; place-items: center; }
+.pin.mine { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #000, inset 0 0 0 1px #000; }
+.pin.other { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #171717; color: #fff; border: 2px solid #fff; font: 700 .75rem/1 var(--font); }
+.pin.target { width: 38px; height: 38px; border-radius: 4px; border: 4px solid #fff; box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #000; }
+.pin.option { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #000; font: 700 1rem/1 var(--font); }
+
+#panel { display: grid; gap: 1.25rem; align-content: center; min-width: 0; }
+h1 { font-weight: 800; font-size: clamp(3rem, 7.5vw, 5.75rem); line-height: .88; letter-spacing: -.045em; }
+h2 { font-weight: 700; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.muted { color: var(--soft); }
+.clues { display: grid; gap: .1rem; }
+.clues span { font-weight: 800; font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1; letter-spacing: -.035em; overflow-wrap: anywhere; }
+form { display: grid; gap: .9rem; }
+label { display: grid; gap: .3rem; font-weight: 600; }
+input, select { font: inherit; color: inherit; width: 100%; min-width: 0; padding: .7rem .8rem; background: var(--lift); border: 2px solid var(--ink); border-radius: 4px; }
+input.code { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+button { font: 700 1.0625rem/1.2 var(--font); color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: 4px; padding: .8rem 1.2rem; cursor: pointer; white-space: nowrap; }
+button.plain { background: transparent; color: var(--ink); }
+button.link { background: none; border: 0; color: var(--soft); padding: .35rem 0; font-weight: 600; font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+button:hover:not(:disabled) { filter: brightness(1.4); }
+button.plain:hover, button.link:hover { filter: none; background-color: #0001; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.roomcode { font-weight: 800; font-size: clamp(3rem, 7vw, 5rem); line-height: 1; letter-spacing: .06em; }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.picks button { height: 6rem; border: 0; padding: .5rem; display: flex; align-items: flex-end; }
+.picks button:hover { filter: none; }
+.picks button[aria-pressed=true] { outline: 4px solid var(--ink); outline-offset: 3px; }
+.picks b { background: #fff; color: #000; border-radius: 50%; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; font-size: 1rem; }
+.swatch { height: 5rem; border-radius: 4px; border: 2px dashed var(--line); display: grid; place-items: center; color: var(--soft); }
+.swatch.full { border: 0; }
+.reveal { height: 7rem; border-radius: 4px; }
+.scores { list-style: none; display: grid; }
+.scores li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); }
+.scores.flat li { grid-template-columns: minmax(0, 1fr) auto; }
+.scores i { display: block; height: 2rem; border-radius: 4px; }
+.scores .who { overflow-wrap: anywhere; font-weight: 600; }
+.scores .who small { font-weight: 400; color: var(--soft); font-size: .9375rem; }
+.scores .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.off { opacity: .5; }
+.clock { font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+#toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); background: var(--ink); color: #fff; padding: .7rem 1rem; border-radius: 4px; }
+#toast:empty { display: none; }
+
+@media (max-width: 800px) {
+  main { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 1.25rem; }
+  #wheel { width: min(100%, 56dvh); }
+  body.home #stage { order: 2; }
+  .picks button { height: 4.5rem; }
+  .swatch { height: 3.25rem; }
+  .reveal { height: 4.5rem; }
+}
+.clock:empty { display: none; }

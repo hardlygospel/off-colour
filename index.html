@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off Colour</title>
+<meta name="description" content="A party game about describing colours without naming them.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231b1b1b'/><circle cx='21' cy='12' r='6' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="main">
+  <section id="stage" aria-label="Colour wheel">
+    <div id="wheel" tabindex="0" role="application" aria-label="Colour wheel. Arrow keys move your pin.">
+      <canvas id="disc" width="640" height="640"></canvas>
+      <svg id="lines" viewBox="-1 -1 2 2" aria-hidden="true"></svg>
+      <div id="pins"></div>
+    </div>
+  </section>
+  <section id="panel"></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Off Colour needs JavaScript.</noscript>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
